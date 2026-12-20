@@ -1,0 +1,9 @@
+streamlit
+extra-streamlit-components
+pandas
+plotly
+requests
+firebase-admin
+reportlab
+kaleido
+openpyxl
