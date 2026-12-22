@@ -36,6 +36,40 @@ def initialize_firebase():
                 st.secrets["firebase_service_account"]
             )
 
+            # Fix private key formatting
+            private_key = service_account_info.get(
+                "private_key", ""
+            )
+
+            private_key = (
+                private_key
+                .replace("\\n", "\n")
+                .replace("\r\n", "\n")
+                .strip()
+            )
+
+            if not private_key:
+                raise ValueError(
+                    "Firebase private key is missing from Secrets."
+                )
+
+            if (
+                not private_key.startswith(
+                    "-----BEGIN PRIVATE KEY-----"
+                )
+                or not private_key.endswith(
+                    "-----END PRIVATE KEY-----"
+                )
+            ):
+                raise ValueError(
+                    "Firebase private key has an invalid PEM format. "
+                    "Check the private_key value in Streamlit Secrets."
+                )
+
+            service_account_info["private_key"] = (
+                private_key + "\n"
+            )
+
             cred = credentials.Certificate(
                 service_account_info
             )
@@ -50,12 +84,12 @@ def initialize_firebase():
             if not json_files:
                 raise FileNotFoundError(
                     "Firebase Service Account JSON "
-                    "was not found."
+                    "was not found in the secrets folder."
                 )
 
             if len(json_files) > 1:
                 raise RuntimeError(
-                    "More than one JSON file found."
+                    "More than one Firebase JSON file found."
                 )
 
             cred = credentials.Certificate(
@@ -66,29 +100,10 @@ def initialize_firebase():
 
     return firestore.client()
 
-    if not firebase_admin._apps:
-
-        json_files = list(SERVICE_ACCOUNT_DIR.glob("*.json"))
-
-        if not json_files:
-            raise FileNotFoundError(
-                "Firebase Service Account JSON file "
-                "was not found inside the secrets folder."
-            )
-
-        if len(json_files) > 1:
-            raise RuntimeError(
-                "More than one JSON file found in secrets folder."
-            )
-
-        cred = credentials.Certificate(str(json_files[0]))
-
-        firebase_admin.initialize_app(cred)
-
-    return firestore.client()
-
 
 db = initialize_firebase()
+
+
 # =====================================
 # Firestore Connection Test
 # =====================================
@@ -96,9 +111,10 @@ db = initialize_firebase()
 def test_firestore():
 
     try:
+
         st.info("Testing Firestore connection...")
 
-        result = db.collection("connection_test").document(
+        db.collection("connection_test").document(
             "test"
         ).set(
             {
@@ -115,10 +131,12 @@ def test_firestore():
     except Exception as e:
 
         st.error(
-            f"Firestore connection failed: {type(e).__name__}: {e}"
+            f"Firestore connection failed: "
+            f"{type(e).__name__}: {e}"
         )
 
         return False
+
 
 # =====================================
 # Register
@@ -178,15 +196,19 @@ def register(username, email, password):
 
         else:
 
-            st.success("Verification email sent successfully.")
+            st.success(
+                "Verification email sent successfully."
+            )
 
-                 # Step 3: Save User Profile in Firestore
+        # Save User Profile in Firestore
 
         st.info("Saving user profile in Firestore...")
 
         try:
 
-            user_ref = db.collection("users").document(uid)
+            user_ref = db.collection(
+                "users"
+            ).document(uid)
 
             user_ref.set(
                 {
@@ -199,7 +221,9 @@ def register(username, email, password):
                 merge=True
             )
 
-            st.success("User profile saved in Firestore.")
+            st.success(
+                "User profile saved in Firestore."
+            )
 
         except Exception as e:
 
@@ -217,7 +241,9 @@ def register(username, email, password):
 
     except requests.exceptions.Timeout:
 
-        st.error("Registration connection timeout.")
+        st.error(
+            "Registration connection timeout."
+        )
 
         return None
 
@@ -229,6 +255,7 @@ def register(username, email, password):
 
         return None
 
+
 # =====================================
 # Login
 # =====================================
@@ -239,7 +266,9 @@ def login(email, password):
 
         # Step 1: Firebase Authentication
 
-        st.info("Connecting to Firebase Authentication...")
+        st.info(
+            "Connecting to Firebase Authentication..."
+        )
 
         response = requests.post(
             f"{BASE_URL}/accounts:signInWithPassword",
@@ -254,15 +283,23 @@ def login(email, password):
 
         data = response.json()
 
-        st.info("Firebase authentication response received.")
+        st.info(
+            "Firebase authentication response received."
+        )
 
         if response.status_code != 200:
 
             error_message = data.get(
                 "error", {}
-            ).get("message", "Login failed.")
+            ).get(
+                "message",
+                "Login failed."
+            )
 
-            st.error(f"Firebase Error: {error_message}")
+            st.error(
+                f"Firebase Error: {error_message}"
+            )
+
             return False
 
         id_token = data["idToken"]
@@ -281,18 +318,22 @@ def login(email, password):
 
         verification_data = verification_check.json()
 
-        st.info("Email verification response received.")
-
         if verification_check.status_code != 200:
-            st.error("Could not verify account information.")
+
+            st.error(
+                "Could not verify account information."
+            )
+
             return False
 
         user_data = verification_data["users"][0]
 
         if not user_data.get("emailVerified", False):
+
             st.warning(
                 "Please verify your email before logging in."
             )
+
             return False
 
         username = (
@@ -310,15 +351,17 @@ def login(email, password):
 
         st.session_state["user"] = user
         st.session_state["id_token"] = id_token
-        st.session_state["refresh_token"] = data["refreshToken"]
+        st.session_state["refresh_token"] = data[
+            "refreshToken"
+        ]
 
         # Step 4: Save User Profile in Firestore
 
-        st.info("Saving user profile in Firestore...")
+        st.info(
+            "Saving user profile in Firestore..."
+        )
 
         try:
-
-            st.info("Writing user data to Firestore...")
 
             db.collection("users").document(uid).set(
                 {
@@ -331,16 +374,20 @@ def login(email, password):
                 merge=True
             )
 
-            st.success("User profile saved in Firestore.")
+            st.success(
+                "User profile saved in Firestore."
+            )
 
         except Exception as e:
 
             st.warning(
-                f"Login succeeded, but Firestore profile saving failed: "
-                f"{type(e).__name__}: {e}"
+                "Login succeeded, but Firestore profile "
+                f"saving failed: {type(e).__name__}: {e}"
             )
 
-        st.success("Login session created successfully!")
+        st.success(
+            "Login session created successfully!"
+        )
 
         return True
 
@@ -349,6 +396,7 @@ def login(email, password):
         st.error(
             "Connection timeout. Please check your internet connection."
         )
+
         return False
 
     except requests.exceptions.RequestException as e:
@@ -356,6 +404,7 @@ def login(email, password):
         st.error(
             f"Network error: {type(e).__name__}: {e}"
         )
+
         return False
 
     except Exception as e:
@@ -363,7 +412,10 @@ def login(email, password):
         st.error(
             f"Login failed: {type(e).__name__}: {e}"
         )
+
         return False
+
+
 # =====================================
 # Logout
 # =====================================
@@ -431,7 +483,9 @@ def claim_free_trial(device_id):
 
     except Exception as e:
 
-        st.error(f"Free trial error: {e}")
+        st.error(
+            f"Free trial error: {e}"
+        )
 
         return False
 
@@ -457,19 +511,3 @@ def has_used_free_trial(device_id):
         )
 
         return False
-def test_firestore():
-
-    try:
-        st.info("Testing Firestore connection...")
-
-        db.collection("connection_test").document("test").set({
-            "status": "connected"
-        })
-
-        st.success("Firestore connection successful!")
-
-    except Exception as e:
-
-        st.error(
-            f"Firestore connection failed: {type(e).__name__}: {e}"
-        )
