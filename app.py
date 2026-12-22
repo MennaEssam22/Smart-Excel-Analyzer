@@ -329,11 +329,12 @@ else:
         )
 
     
-    # =====================================
+        # =====================================
     # Upload Data
     # =====================================
 
     elif page == "📤 Upload Data":
+
         st.header("📁 Upload Your Dataset")
 
         st.write(
@@ -407,15 +408,6 @@ else:
                 st.info(
                     "Please upload an Excel or CSV file to continue."
                 )
-            st.markdown("---")
-
-            st.subheader("Firestore Connection Test")
-
-            if st.button("Test Firestore Connection"):
-
-              from auth import test_firestore
-
-              test_firestore()
     # =====================================
     # Data Overview
     # =====================================
