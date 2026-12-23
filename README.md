@@ -3,7 +3,7 @@
 An intelligent web application for analyzing Excel files, assessing data quality, detecting outliers, and generating professional PDF reports.
 
 ## 🚀 Live Demo
-[Add your Streamlit app link here]
+(https://smart-excel-analyzer-hwdknchqdyfxethca9fht9.streamlit.app/)
 
 ## ✨ Features
 
