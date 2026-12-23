@@ -1,48 +1,33 @@
-# Smart Excel Analyzer
+# 📊 Smart Excel Analyzer
 
-An intelligent Excel data analysis application built with Python and Streamlit.
+An intelligent web application for analyzing Excel files, assessing data quality, detecting outliers, and generating professional PDF reports.
 
-## Overview
+## 🚀 Live Demo
+[Add your Streamlit app link here]
 
-Smart Excel Analyzer helps users transform spreadsheet data into meaningful insights through automated data analysis, data quality assessment, visualization, and AI-powered assistance.
+## ✨ Features
 
-## Features
+- **Automated Data Analysis:** Analyze uploaded Excel datasets.
+- **Data Quality Assessment:** Identify missing values and duplicate records.
+- **Outlier Detection:** Detect unusual values in numerical columns.
+- **Interactive Visualizations:** Explore data through interactive charts.
+- **Smart Suggestions:** Get useful insights and recommendations.
+- **AI Assistant:** Ask questions about your uploaded dataset.
+- **PDF Reports:** Generate downloadable analysis reports.
+- **User Authentication:** Login and registration functionality.
 
-- Upload Excel and CSV files.
-- Explore datasets and statistical summaries.
-- Detect missing values and duplicate records.
-- Identify statistical outliers.
-- Generate interactive data visualizations.
-- Get smart suggestions and AI-powered answers.
-- Generate downloadable PDF analysis reports.
-- User authentication.
-
-## Technologies Used
+## 🛠️ Technologies
 
 - Python
 - Streamlit
 - Pandas
 - Plotly
-- Firebase Authentication
-- Cloud Firestore
-- ReportLab
+- Firebase
 
-## Getting Started
+## 👩‍💻 Developer
 
-1. Clone or download the project.
-2. Install the required dependencies:
+**Menna Essam**
 
-   `pip install -r requirements.txt`
+AI Engineer | Python Developer | Machine Learning
 
-3. Configure Firebase credentials securely.
-4. Run the application:
-
-   `streamlit run app.py`
-
-## Security
-
-Firebase credentials and private configuration files must never be uploaded to a public repository.
-
-## Developer
-
-Developed by Menna Essam.
+[GitHub Profile](https://github.com/MennaEssam22)
