@@ -30,4 +30,6 @@ An intelligent web application for analyzing Excel files, assessing data quality
 
 AI Engineer | Python Developer | Machine Learning
 
-[GitHub Profile](https://github.com/MennaEssam22)
+## 📸 Application Preview
+
+![Smart Excel Analyzer Dashboard](Screenshot%202026-12-23%20163703.png)
